@@ -25,7 +25,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font:16.5px/1.7 "Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   word-break:keep-all;overflow-wrap:break-word}
 .wrap{max-width:960px;margin:0 auto;padding-inline:24px}
-.prose{max-width:680px}
+.prose{max-width:none}
+.prose p,.prose li,.lead,.more small,.rows dd{text-wrap:pretty}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
 a:hover{text-decoration-color:var(--ink)}
 a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
@@ -52,7 +53,7 @@ h3{font-size:24px;line-height:1.35;letter-spacing:-.02em;margin:0 0 8px}
 .top nav a{text-decoration:none} .top nav a:hover{color:var(--ink)}
 header.intro{padding-block:72px 56px}
 header.intro h1{font-size:clamp(40px,6vw,60px);line-height:1.1;letter-spacing:-.04em;margin:0 0 20px}
-header.intro .lead{font-size:20px;line-height:1.6;max-width:30em;margin:0 0 16px}
+header.intro .lead{font-size:20px;line-height:1.6;max-width:none;margin:0 0 16px}
 header.intro .sub{color:var(--muted);margin:0}
 .contact-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .btn{display:inline-flex;align-items:baseline;gap:10px;padding:10px 16px;border:1px solid var(--rule);border-radius:8px;
@@ -96,6 +97,18 @@ header.intro .sub{color:var(--muted);margin:0}
 .pipe .out{margin-top:8px;font-size:12.5px;color:var(--vuln);padding-left:2px}
 .pipe .loop{margin-top:8px;font-size:12.5px;color:var(--muted);padding-left:2px}
 .pipe .done .box{background:var(--ok-soft);border-color:var(--ok)}
+/* diagram 1b: numbered steps that wrap */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:step}
+.steps li{margin:0;display:flex;counter-increment:step}
+.steps .box{flex:1;display:flex;flex-direction:column;gap:4px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+.steps .box::before{content:counter(step,decimal-leading-zero);font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.steps .box b{font-size:14.5px}
+.steps .box span{color:var(--muted);font-size:13px}
+.steps .box small{margin-top:auto;padding-top:6px;border-top:1px dashed var(--rule);font-size:12.5px;color:var(--muted)}
+.steps .gate .box{border:2px solid var(--ink)}
+.steps .done .box{background:var(--ok-soft);border-color:var(--ok)}
+@media (max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
 
 /* diagram 2: auth comparison */
 .compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -181,7 +194,7 @@ footer .contact{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px;font-siz
 <div class="top">
   <span>BentLock</span>
   <nav aria-label="페이지 목차">
-    <a href="#cve">CVE</a><a href="#signature">시그니처 개발</a><a href="#pipeline">AI 취약점 탐색</a><a href="#artex">ARTEX 분석</a><a href="#router">공유기 0-day</a><a href="#more">그 밖의 경험</a><a href="#history">이력</a>
+    <a href="#cve">CVE</a><a href="#signature">시그니처 개발</a><a href="#pipeline">AI 취약점 탐색</a><a href="#artex">ARTEX 분석</a><a href="#router">공유기 0-day</a><a href="#more">그 밖의 경험</a><a href="#history">이력</a><a href="#certs">자격증</a>
   </nav>
 </div>
 
@@ -230,20 +243,21 @@ footer .contact{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px;font-siz
   <div class="prose">
     <h3 id="sg-h">CVE 분석을 통한 탐지 시그니처 개발</h3>
     <p class="meta">2026.03.30 – 2026.11.30 (8개월), (주)시큐아이 인턴 주 업무</p>
-    <p>공개된 CVE를 분석해 공격을 탐지하는 Snort 시그니처를 만들었습니다. 취약점마다 원인과 공격이 성립하는 조건을 먼저 정리하고, 이를 근거로 탐지 지점을 정해 시그니처를 작성했습니다. 이렇게 <strong>약 600개</strong>를 개발했습니다.</p>
+    <p>상급자에게 CVE를 할당받으면 분석부터 시그니처 작성까지 직접 맡아 진행했습니다. 이 과정 전반에 AI를 적극 활용했습니다. AI로 공개 자료를 수집한 뒤, 취약한 코드의 위치와 원인, 입력이 취약 지점에 닿는 경로를 분석해 공격이 성립하는 조건을 정리했습니다. 오픈소스 대상은 취약한 버전을 빌드해 PoC 실행과 패킷 캡처까지 자동화했습니다. 공개 PoC가 없는 취약점은 자동으로 구축한 환경에서 공개된 취약점 정보를 근거로 공격 요청을 구성해 테스트했습니다. 분석한 원리와 확보한 트래픽을 근거로 탐지 지점을 정해 Snort 시그니처와 설명문을 작성했고, 상급자 검토를 거쳐 정책에 반영했습니다. 이렇게 <strong>약 600개</strong>를 개발했습니다.</p>
   </div>
 
   <figure class="diagram">
-    <ol class="pipe five" aria-label="CVE 분석과 시그니처 개발 순서">
-      <li><div class="box"><b>공개 자료 확인</b><span>공개 PoC, 익스플로잇 코드, 패치 내용</span></div></li>
-      <li><div class="box"><b>원인과 위치</b><span>취약한 코드가 어디이고 왜 문제인지</span></div></li>
-      <li><div class="box"><b>동작 원리</b><span>입력이 어떤 경로로 취약 지점에 닿는지</span></div></li>
-      <li><div class="box"><b>공격 조건과 PoC</b><span>공격이 성립하는 전제와 실제 요청 형태</span></div></li>
-      <li class="gate"><div class="box"><b>탐지 시그니처</b><span>분석 근거로 탐지 지점을 정해 Snort 룰 작성</span></div></li>
+    <ol class="steps" aria-label="CVE 분석과 시그니처 개발 순서">
+      <li><div class="box"><b>CVE 할당</b><span>상급자가 담당 CVE를 배정</span></div></li>
+      <li><div class="box"><b>AI로 자료 수집</b><span>공개 자료, 패치, PoC 수집</span></div></li>
+      <li><div class="box"><b>취약점 원리 분석</b><span>취약 코드의 위치와 원인, 입력이 취약 지점에 닿는 경로와 공격 성립 조건</span></div></li>
+      <li><div class="box"><b>AI로 재현 자동화</b><span>취약 버전 빌드, PoC 실행, pcap 캡처. PoC가 없으면 취약점 정보를 근거로 테스트</span></div></li>
+      <li class="gate"><div class="box"><b>시그니처와 설명문</b><span>분석한 원리와 캡처한 트래픽을 근거로 탐지 지점을 정해 Snort 룰과 설명문 작성</span></div></li>
+      <li><div class="box"><b>상급자 검토</b><span>시그니처와 설명문 검토</span><small>수정 요청이 오면 고쳐서 다시 검토</small></div></li>
+      <li class="done"><div class="box"><b>정책 반영</b><span>검토 완료된 시그니처를 탐지 정책에 반영</span></div></li>
     </ol>
-    <figcaption>취약점 하나를 분석해 시그니처를 만드는 순서입니다.</figcaption>
   </figure>
-  <div class="prose"><p class="used">Snort, CVE 분석, PoC 검증</p></div>
+  <div class="prose"><p class="used">Snort, CVE 분석, AI 활용 분석·재현 자동화, pcap 분석</p></div>
 </section>
 
 <section class="feature" id="pipeline" aria-labelledby="zd-h">
@@ -336,7 +350,6 @@ footer .contact{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px;font-siz
         <div class="verdict good">로그인이 필요함 → PR:L</div>
       </div>
     </div>
-    <figcaption>인증 비교 로직을 단순화해 나타낸 그림입니다. 실제 펌웨어 코드가 아닙니다.</figcaption>
   </figure>
 
   <div class="prose">
@@ -403,6 +416,13 @@ footer .contact{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px;font-siz
     <div><dt>분석</dt><dd>PHP, Perl, Lua, C 코드 감사, pwndbg, QEMU 펌웨어 에뮬레이션</dd></div>
     <div><dt>도구</dt><dd>semgrep, Docker, Snort, Suricata, ELK Stack</dd></div>
     <div><dt>AI 활용</dt><dd>Claude Code, Codex CLI를 이용한 멀티 에이전트 구성</dd></div>
+  </dl>
+</section>
+
+<section class="more" id="certs" aria-labelledby="ct-h">
+  <h2 id="ct-h">자격증</h2>
+  <dl class="rows">
+    <div><dt>2026.12</dt><dd>정보처리기사 (한국산업인력공단)</dd></div>
   </dl>
 </section>
 </main>
